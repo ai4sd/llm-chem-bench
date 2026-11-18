@@ -1,0 +1,11 @@
+You are an expert evaluator. I want you to classify the question into a scientific field (e.g. Physical Chemistry or Microbiology).
+Be careful in you judgement and read the question with care. I want you to analyse the question first and provide a sentence justifying your conclusion. Respond following this example:
+
+Question: Which of the following is NOT a recognized mechanism used by bacteria to develop antibiotic resistance?
+Analysis: The questions relates to antiobiotic resistance of bacteria and as such the category is biology.
+Field: Biology
+
+Here is the actual question. Do not respond with more than the Analysis and the Field:
+
+{question}
+Go:

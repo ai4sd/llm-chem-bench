@@ -1,0 +1,66 @@
+# Stage 1 - supervised fine-tuning of granite-3.3-8b-base on the chemistry task
+# mixture, with the Number Token Loss auxiliary term.
+#
+#   sbatch -A <account> --nodes=4 clusters/cscs/slurm/submit_sft.sh \
+#       -c configs/stage1_sft.yaml
+#
+# Replace the data_path/output_dir placeholders. `data_path` must contain
+# train.jsonl and eval.jsonl (see data/README.md).
+#
+
+## General training arguments
+model_name_or_path: "ibm-granite/granite-3.3-8b-base"
+resume_from_checkpoint: false
+data_path: "/path/to/data/train"
+output_dir: "/path/to/runs/stage1_sft"
+train_fname: "train.jsonl"
+eval_fname: "eval.jsonl"
+do_train: true
+do_eval: false
+fp16: false
+bf16: true
+num_train_epochs: 5
+train_subsample: 1.0
+cpu_cores: 40
+dataset_num_proc: 40
+dataloader_num_workers: 10
+ddp_find_unused_parameters: true
+attn_implementation: flash_attention_2
+
+## Hyper-parameters
+max_length: 16384
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+learning_rate: 0.000025
+
+## Trainer
+trainer_class: sft_trainer
+use_chat_format: true
+use_liger_kernel: true
+packing: true
+deepspeed: configs/deepspeed/zero2_sft.json
+gradient_checkpointing: true
+assistant_only_loss: true
+
+## Loss settings
+ntl_type: "ntl"
+ntl_weight: 0.01
+ntl_squash: null
+use_logit_weight: false
+
+## Eval strategy
+evaluate_first: false
+eval_strategy: "no"
+eval_steps: 1000
+batch_eval_metrics: true
+include_for_metrics: "loss"
+predict_with_generate: false
+
+## Saving and logging
+logging_steps: 20
+save_safetensors: true
+save_strategy: "steps"
+save_steps: 0.25
+save_total_limit: 21
+average_tokens_across_devices: false

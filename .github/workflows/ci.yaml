@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # Lets the workflow be run by hand, e.g. to refresh the badge.
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          # Pinned rather than left to resolution: sentencepiece 0.2.0 has no
+          # CPython 3.13 wheel and fails to build from source.
+          python-version: "3.11"
+
+      # The GPU extras (vllm, deepspeed, liger-kernel) are not installable on a
+      # CPU runner, so only the base dependencies and the dev group are synced.
+      - name: Install dependencies
+        run: uv sync --locked --group dev
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      # The checkpoint-gated oracle tests need weights that are not public, and
+      # `slow` covers the multiprocessing canonicalisation case.
+      - name: Pytest
+        run: uv run pytest -m "not needs_ckpt and not slow"

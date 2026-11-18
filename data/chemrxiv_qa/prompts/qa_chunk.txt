@@ -1,0 +1,4 @@
+Write a question based on the following paragraph together with the answer. write the question and the answer in a json style dictionary where the question
+has the 'source' key and the answer has the 'target' key
+"{document}"
+QUESTION AND ANSWER:

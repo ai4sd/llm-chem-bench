@@ -1,0 +1,33 @@
+{{- bos_token }}
+{%- if messages[0]['role'] == 'system' %}
+    {%- set system_message = messages[0]['content'] %}
+    {%- set loop_messages = messages[1:] %}
+{%- else %}
+    {%- set system_message = "You are GraniteChem an LLM trained for Chemistry." %}
+    {%- set loop_messages = messages %}
+{%- endif %}
+{%- if system_message %}
+    {{- '<|system|>\n' + system_message + eos_token + '\n' }}
+{%- endif %}
+{%- for message in loop_messages %}
+    {%- if message['role'] == 'user' %}
+        {{- '<|user|>\n' + message['content'] + eos_token + '\n' }}
+    {%- elif message['role'] == 'assistant' %}
+        {{- '<|assistant|>\n<think>\n' }}
+        {%- if message.get('reasoning') %}
+            {%- generation %}{{ message['reasoning'] + '\n</think>\n' + message['content'] + eos_token }}{% endgeneration %}
+        {%- else %}
+            {{- '</think>\n' }}
+            {%- generation %}{{ message['content'] + eos_token }}{% endgeneration %}
+        {%- endif %}
+        {{- '\n' }}
+    {%- else %}
+        {{- raise_exception('Unknown role: ' + message['role']) }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|assistant|>\n<think>\n' }}
+    {%- if enable_thinking is defined and not enable_thinking %}
+        {{- '</think>\n' }}
+    {%- endif %}
+{%- endif %}

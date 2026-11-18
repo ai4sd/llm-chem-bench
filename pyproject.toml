@@ -1,0 +1,260 @@
+[project]
+name = "granitechem"
+version = "0.1.0"
+description = "Chemistry post-training and evaluation for Granite language models (GraniteChem)"
+authors = [
+    {name = "AI4SD team"},
+]
+readme = "README.md"
+license = { text = "MIT" }
+# 3.11 is the version the project was developed, locked and tested against.
+# The upper bound also matters in itself: sentencepiece 0.2.0 ships wheels for
+# CPython 3.10-3.12 only and fails to build from source on 3.13.
+requires-python = ">=3.11,<3.12"
+keywords = ["chemistry", "language-models", "reinforcement-learning", "benchmarks"]
+dependencies = [
+    # core training / inference stack
+    "torch==2.8.0",
+    "transformers==4.56.1",
+    "trl==0.25.1",
+    "datasets>=3.3.2",
+    "accelerate>=1.4.0",
+    "ntloss>=0.2.2",              # Number Token Loss (stage 1-2 auxiliary loss)
+    "pytorch-lightning>=2.0.0",   # BiMCA oracle training
+    "tokenizers>=0.21",           # forward-proxy tokenizer construction
+    "sentencepiece==0.2.0",
+    "protobuf>=5.29.3",
+    "tensorboard>=2.19.0",
+    "hf-transfer>0.1.5",
+    # chemistry
+    "rdkit>=2023.3",
+    "rxnmapper>0.4.0",
+    "rxn-chem-utils>=1.5.0",      # rxnmapper's rxn.* namespace dependency
+    "paccmann-predictor>=1.0.1",  # BiMCA architecture
+    "pytoda>=1.1.7",              # BiMCA datasets / SMILES language
+    # data and numerics
+    "numpy>=1.26",
+    # Pinned, not floated: the released datasets were written with pandas 2.x
+    # (the parquet metadata records 2.2.3 and 2.3.3), and pandas 3 changes
+    # copy-on-write defaults.
+    "pandas>=2.2.3,<3",
+    "pyarrow>=12.0",
+    "scipy>=1.15.2",
+    "scikit-learn>=1.6.1",
+    "pandarallel>=1.6.5",
+    "pyyaml>=6.0",
+    # cli / logging
+    "click>=8.0",
+    "loguru",
+    "tqdm>=4.25.0",
+]
+
+[project.optional-dependencies]
+# Needed to train or run generation on GPU; skipped in the CPU-only CI install.
+gpu = [
+    "vllm==0.10.2",
+    "deepspeed>=0.16.3",
+    "liger-kernel>=0.2.1",
+]
+# Text benchmarks (ChemBench) and the API-model judge path.
+eval = [
+    "chembench>=0.3.0",
+    "litellm>=1.40",
+]
+# Route-diversity ablation of the retrosynthesis reward (the reported runs use
+# the RXNMapper signature instead; see reward_retro_route_diversity).
+analysis = [
+    "drfp>=0.3.6",
+]
+# Dataset preparation (data/). Only needed to rebuild the training and
+# evaluation sets, not to train or evaluate. The two scripts that call a
+# language model (data/prep_nemotron.py and data/chemrxiv_qa/) additionally
+# need vLLM from the `gpu` extra, or any OpenAI-compatible endpoint.
+data = [
+    "sentence-transformers>=3.0",  # all-MiniLM-L6-v2 benchmark decontamination
+    "pymupdf>=1.24",              # ChemRxiv PDF to text
+    "langdetect>=1.0.9",          # Tulu English filter
+    "openai>=1.40",               # OpenAI-compatible chat endpoints
+]
+
+[project.scripts]
+granitechem-eval = "lcb.evaluation.__main__:cli"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages]
+find = { where = ["src"], include = ["lcb*"] }
+
+[tool.setuptools.package-data]
+"lcb" = [
+    "py.typed",
+    "resources/**/*",
+]
+
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.7.4",
+    "pytest>=8.3.5",
+    "pre-commit>=4.2.0",
+    "ipdb>=0.13.13",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# `src` for the package, `.` for the top-level `data` preparation package.
+pythonpath = ["src", "."]
+markers = [
+    "needs_ckpt: requires an oracle checkpoint via LCB_BIMCA_CKPT / LCB_DFR_CKPT",
+    "needs_rxnmapper: requires the rxnmapper package (pulls transformers weights on first use)",
+    "slow: takes more than a few seconds (e.g. spawns a process pool)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.mypy]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "click.*",
+    "datasets.*",
+    "torch.*",
+    "transformers.*",
+    "yaml.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+# Include also Jupyter notebooks.
+extend-include = ["*.ipynb"]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+]
+
+# Same as Black.
+line-length = 88
+indent-width = 4
+
+target-version = "py311"
+
+[tool.ruff.lint]
+# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
+# Unlike Flake8, Ruff doesn't enable pycodestyle warnings (`W`) or
+# McCabe complexity (`C901`) by default.
+preview = true
+select = [
+    "E4", 
+    "E7", 
+    "E9", 
+    "F", 
+    "W291", 
+    "W292", 
+    "W505", 
+    "E721",
+    "I",
+    "N801",
+    "N802",
+    "N803",
+    "N804",
+    "N805",
+    "N806",
+    "N816",
+    "D101",
+    "D102",
+    "D103",
+    "D105",
+    "D106",
+    "D107",
+    "D300",
+    "UP010",
+    "UP011",
+    "UP019",
+    "UP032",
+    "ARG",
+    "PTH",
+    "LOG001",
+    "LOG002",
+]
+ignore = [
+    # Upper-case locals are deliberate here: tensor/matrix names (T, P, Q, N),
+    # chemistry notation (dC) and in-function constants (BATCH).
+    "N806",
+    # Reward and scorer callbacks take **kwargs by contract: TRL passes extra
+    # dataset columns that an individual reward does not consume.
+    "ARG001",
+    "ARG005",
+]
+
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.per-file-ignores]
+# A test's name and its asserts are its documentation; the doubles in
+# conftest.py implement third-party interfaces whose arguments they ignore.
+"tests/**" = ["D101", "D102", "D103", "D107", "ARG002"]
+
+[tool.ruff.format]
+preview = true
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+# Enable auto-formatting of code examples in docstrings. Markdown,
+# reStructuredText code/literal blocks and doctests are all supported.
+#
+# This is currently disabled by default, but it is planned for this
+# to be opt-out in the future.
+docstring-code-format = false
+
+# Set the line length limit used when formatting code snippets in
+# docstrings.
+#
+# This only has an effect when the `docstring-code-format` setting is
+# enabled.
+docstring-code-line-length = "dynamic"

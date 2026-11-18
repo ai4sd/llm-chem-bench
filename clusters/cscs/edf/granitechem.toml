@@ -1,0 +1,28 @@
+# Container Engine descriptor (EDF) for the GraniteChem jobs on CSCS Alps.
+#
+# Copy to $HOME/.edf/granitechem.toml, set `image` to the squashfs built from
+# clusters/cscs/container/Dockerfile, and adjust the mounts to your project and
+# scratch paths. Every launcher uses this environment by default; override with
+# CONTAINER_ENV=<edf name>.
+#
+#   srun -A <account> --environment=granitechem --pty bash
+
+image = "/path/to/your/project/containers/granitechem.sqsh"
+
+mounts = [
+    "/capstor",            # project store and scratch on Alps
+    "/iopsstor",           # high-IOPS scratch (optional)
+    "/users",              # home directories
+]
+
+workdir = "/workspace"
+
+[annotations]
+com.hooks.aws_ofi_nccl.enabled = "true"
+com.hooks.aws_ofi_nccl.variant = "cuda12"
+
+[env]
+# Keep HuggingFace and Triton caches off the home quota; the launchers default
+# to $SCRATCH when these are unset.
+HF_HOME = "/capstor/scratch/cscs/$USER/.cache/huggingface"
+TRITON_HOME = "/capstor/scratch/cscs/$USER/.cache/.triton"

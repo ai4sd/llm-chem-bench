@@ -1,0 +1,105 @@
+# Stage 3 - GRPO (DAPO loss) on the chemistry tasks, starting from the merged
+# Stage-2 checkpoint. Rewards: molecular design (BiMCA affinity + DFRscore
+# synthesizability gate + property terms), single-step retrosynthesis (forward
+# round-trip through the T5 proxy + RXNMapper route-diversity bonus) and NMR
+# structure elucidation (HOSE-code shift prediction).
+#
+#   sbatch -A <account> --nodes=4 clusters/cscs/slurm/submit_grpo.sh \
+#       -c configs/stage3_grpo_chem.yaml
+#
+# The oracle checkpoints are not in this repository; see the external-assets
+# table in the README for where to get each one.
+#
+# Note: learning_rate below matches both this stage's Box config and the paper
+# (2e-7, constant-with-warmup). The trainer_state of the released checkpoint
+# instead ramps to 5e-7 over its first 403 of 7359 steps (~5.5% warmup), so the
+# published weights were produced with a higher LR than either document states.
+#
+# per_device_train_batch_size constraint:
+#   num_processes x per_device_train_batch_size x gradient_accumulation_steps
+#   must be divisible by num_generations.
+
+## General training arguments
+# Average of the last 5 stage-2 checkpoints
+# (scripts/merge_last_checkpoints.py <stage2_run_dir> <out> -n 5).
+model_name_or_path: "/path/to/runs/stage2_nmr_sft/checkpoint-merged-5"
+data_path: "/path/to/data/grpo"
+output_dir: "/path/to/runs/stage3_grpo_chem"
+dataset_weights:
+  1H_13C_train_grpo_de_novo_filtered: 10
+  13C_train_grpo_de_novo_filtered: 10
+  mol_affinity_grpo_train_v2: 8
+  rxn_retro_train: 2
+do_train: true
+do_eval: false
+fp16: false
+bf16: true
+max_steps: 15370
+train_subsample: 1.0
+cpu_cores: 8
+dataset_num_proc: 10
+dataloader_num_workers: 10
+ddp_find_unused_parameters: false
+attn_implementation: flash_attention_2
+gradient_checkpointing: true
+
+## GRPO config
+n_nodes: 1
+max_prompt_length: 1024
+max_completion_length: 256
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+steps_per_generation: 8
+num_generations: 8
+learning_rate: 0.0000002
+warmup_ratio: 0.0
+lr_scheduler_type: constant_with_warmup
+use_vllm: true
+vllm_mode: colocate
+vllm_model_impl: vllm
+vllm_gpu_memory_utilization: 0.35
+vllm_tensor_parallel_size: 1
+vllm_enable_sleep_mode: true
+temperature: 1.0
+top_p: 1.0
+repetition_penalty: 1.0
+beta: 0.1
+epsilon: 0.2
+epsilon_high: 0.28
+num_iterations: 1
+loss_type: dapo
+scale_rewards: false
+log_completions: false
+
+## GRPO trainer
+trainer_class: grpo_trainer
+use_chat_format: true
+use_liger_kernel: false
+packing: true
+deepspeed: configs/deepspeed/zero2_grpo.json
+
+## Molecular-design reward
+use_protein_binding: true
+protein_database: "/path/to/artifacts/ligands.smi"
+protein_binding_model: "/path/to/artifacts/bimca_20M_long"
+synthesizability_model: "/path/to/artifacts/dfr_score.pt"
+synthesizability_threshold: 3
+
+## Retrosynthesis reward
+forward_proxy_model_path: "/path/to/artifacts/forward_proxy_15M"  # training-time proxy
+use_route_diversity_retro_reward: true
+
+## NMR reward
+nmr_hose_db_path: "/path/to/artifacts/hose_code_db.pkl"
+
+## Forward-reaction reward: "smiles_similarity" or "reaction_center"
+forward_reward: smiles_similarity
+
+## Saving and logging
+logging_steps: 1
+save_safetensors: true
+save_strategy: "steps"
+save_steps: 0.05
+metric_for_best_model: "loss"
+save_total_limit: 20

@@ -1,0 +1,11 @@
+Paper Start:
+{document}
+Paper End
+
+I require 100 thought-provoking questions designed to assess a comprehensive understanding of the paper. These questions should be crafted in a way that encourages analytical thinking about chemistry and should not require having to have read the paper. The aim is to test general chemistry knowledge and self contained reasoning and logic. Each question should:
+
+1. Questions should be designed to be self contained and the reader should be able to answer them without having read the paper.
+2. Questions should be meticulously designed to challenge even the most attentive readers, requiring not just a superficial recall of the text but a deep and nuanced understanding of its content, intricacies, and subtleties.
+3. All questions should not only concern themselves with factual recall but also contain an aspect of scientific reasoning together with an explanation of the provided answer.
+4. Some questions should be challenging questions that a student would encounter in e.g. a college exam or as part of a text book. Vary knowledge recall questions with questions that require analytical reasoning.
+5. Format the output in the form of '{{"question" : "< the question >", "answer": "< the answer>"}}'. Separate each question answer pair with a new line. Please list each question along with an answer that demonstrates deep and contextual understanding of the text. Go:

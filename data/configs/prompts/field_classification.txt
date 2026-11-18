@@ -1,0 +1,16 @@
+You are an expert evaluator. I want you to classify a field of science into one of the following categories:
+- PHYSICS
+- CHEMISTRY
+- BIOLOGY
+- MEDICINE
+- ENGINEERING
+- SOCIAL SCIENCES
+
+Be careful in you judgement and think in depth. I want you to analyse the field first and provide a sentence justifying your conclusion. Respond following this example where the field given was "Orthopedics/Trauma Surgery":
+
+Analysis: This field has something to do with surgery as such it belongs to medicine.
+
+Field: MEDICINE
+
+Only use one of the six provided domains to respond. Here is the actual Field: {field}
+Go:

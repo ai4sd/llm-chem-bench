@@ -1,0 +1,10 @@
+{
+  "_comment": "~15M parameter T5 encoder-decoder for reaction prediction",
+  "d_model": 512,
+  "d_ff": 1024,
+  "d_kv": 64,
+  "num_heads": 8,
+  "num_layers": 4,
+  "num_decoder_layers": 4,
+  "dropout_rate": 0.1
+}

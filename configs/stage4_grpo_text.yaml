@@ -1,0 +1,80 @@
+# Stage 4 - text adaptation. GRPO on the general instruction / reasoning mixture
+# (math, STEM, chat) starting from the Stage-3 checkpoint, with long completions
+# and thinking enabled, to restore general-purpose behaviour.
+#
+#   sbatch -A <account> --nodes=4 clusters/cscs/slurm/submit_grpo.sh \
+#       -c configs/stage4_grpo_text.yaml
+#
+# The chemistry oracles stay loaded so chemistry prompts in the mixture keep
+# their rewards.
+
+## General training arguments
+model_name_or_path: "/path/to/runs/stage3_grpo_chem/checkpoint-XXX"
+data_path: "/path/to/data/text"
+output_dir: "/path/to/runs/stage4_grpo_text"
+do_train: true
+do_eval: false
+fp16: false
+bf16: true
+num_train_epochs: 5
+train_subsample: 1.0
+cpu_cores: 8
+dataset_num_proc: 8
+dataloader_num_workers: 8
+ddp_find_unused_parameters: false
+attn_implementation: sdpa
+gradient_checkpointing: true
+
+## GRPO config
+max_prompt_length: 1024
+max_completion_length: 4096
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+steps_per_generation: 8
+num_generations: 8
+learning_rate: 0.000001
+use_vllm: true
+vllm_mode: colocate
+vllm_model_impl: vllm
+vllm_gpu_memory_utilization: 0.375
+vllm_tensor_parallel_size: 1
+vllm_enable_sleep_mode: true
+temperature: 1.0
+top_p: 1.0
+repetition_penalty: 1.0
+beta: 0.1
+epsilon: 0.2
+epsilon_high: 0.28
+num_iterations: 1
+loss_type: dapo
+scale_rewards: false
+log_completions: false
+
+## GRPO trainer
+trainer_class: grpo_trainer
+use_chat_format: true
+use_liger_kernel: false
+packing: true
+enable_thinking: true
+deepspeed: configs/deepspeed/zero2_grpo.json
+
+## Oracles (as in Stage 3)
+use_protein_binding: true
+protein_database: "/path/to/artifacts/ligands.smi"
+protein_binding_model: "/path/to/artifacts/bimca_20M_long"
+synthesizability_model: "/path/to/artifacts/dfr_score.pt"
+synthesizability_threshold: 3
+forward_proxy_model_path: "/path/to/artifacts/forward_proxy_15M"  # training-time proxy
+forward_proxy_num_beams: 1
+forward_proxy_max_input_length: 256
+forward_proxy_max_target_length: 256
+nmr_hose_db_path: "/path/to/artifacts/hose_code_db.pkl"
+
+## Saving and logging
+logging_steps: 1
+save_safetensors: true
+save_strategy: "steps"
+save_steps: 0.1
+metric_for_best_model: "loss"
+save_total_limit: 10

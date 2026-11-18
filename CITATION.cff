@@ -1,0 +1,132 @@
+# Citation metadata for this repository (https://citation-file-format.github.io).
+# GitHub reads this file to render the "Cite this repository" box.
+#
+# `authors` below is the paper's author list; trim it to the people who wrote the
+# code if you would rather credit the software separately from the paper.
+#
+# At the tagged release, add:
+#   version: 1.0.0
+#   date-released: YYYY-MM-DD
+#   doi: <the Zenodo DOI for the archived snapshot>
+# and update `preferred-citation` once the journal version is out.
+cff-version: 1.2.0
+title: >-
+  GraniteChem: code for a general-purpose model of the chemistry discovery cycle
+message: >-
+  If you use this software, please cite the paper below.
+type: software
+license: MIT
+repository-code: https://github.com/ai4sd/llm-chem-bench
+url: https://huggingface.co/ibm-research/granite-chem
+keywords:
+  - chemistry
+  - language model
+  - molecular design
+  - retrosynthesis
+  - structure elucidation
+  - reinforcement learning
+authors:
+  - given-names: Laura
+    family-names: Mismetti
+  - given-names: Mariana
+    family-names: Alves
+  - given-names: Carlo
+    family-names: Baldassari
+  - given-names: Rhyan
+    family-names: Barrett
+  - given-names: Sarah
+    name-particle: de
+    family-names: Ruiter
+  - given-names: Serafina
+    family-names: Di Gioia
+  - given-names: Mara
+    family-names: Graziani
+  - given-names: Flavia
+    family-names: Iovane
+  - given-names: Anna
+    family-names: Kelmanson
+  - given-names: Rémi
+    family-names: Schlama
+  - given-names: Federico
+    family-names: Zipoli
+  - given-names: Uros
+    family-names: Zivanovic
+  - given-names: Joana D.
+    family-names: Amaral
+  - given-names: Marta B.
+    family-names: Afonso
+  - given-names: Andreas
+    family-names: Krause
+  - given-names: Rui
+    family-names: Moreira
+  - given-names: Cecília M. P.
+    family-names: Rodrigues
+  - given-names: Philippe
+    family-names: Schwaller
+  - given-names: Tiago
+    family-names: Rodrigues
+  - given-names: Teodoro
+    family-names: Laino
+  - given-names: Jannis
+    family-names: Born
+  - given-names: Marvin
+    family-names: Alberts
+preferred-citation:
+  type: article
+  title: A General-Purpose Model for the Chemistry Discovery Cycle
+  year: 2026
+  journal: arXiv
+  url: https://arxiv.org/abs/2612.15588
+  identifiers:
+    - type: other
+      value: arXiv:2612.15588
+      description: arXiv identifier of the preprint
+    - type: doi
+      value: 10.48550/arXiv.2612.15588
+      description: DOI assigned to the arXiv preprint
+  authors:
+    - given-names: Laura
+      family-names: Mismetti
+    - given-names: Mariana
+      family-names: Alves
+    - given-names: Carlo
+      family-names: Baldassari
+    - given-names: Rhyan
+      family-names: Barrett
+    - given-names: Sarah
+      name-particle: de
+      family-names: Ruiter
+    - given-names: Serafina
+      family-names: Di Gioia
+    - given-names: Mara
+      family-names: Graziani
+    - given-names: Flavia
+      family-names: Iovane
+    - given-names: Anna
+      family-names: Kelmanson
+    - given-names: Rémi
+      family-names: Schlama
+    - given-names: Federico
+      family-names: Zipoli
+    - given-names: Uros
+      family-names: Zivanovic
+    - given-names: Joana D.
+      family-names: Amaral
+    - given-names: Marta B.
+      family-names: Afonso
+    - given-names: Andreas
+      family-names: Krause
+    - given-names: Rui
+      family-names: Moreira
+    - given-names: Cecília M. P.
+      family-names: Rodrigues
+    - given-names: Philippe
+      family-names: Schwaller
+    - given-names: Tiago
+      family-names: Rodrigues
+    - given-names: Teodoro
+      family-names: Laino
+    - given-names: Jannis
+      family-names: Born
+    - given-names: Marvin
+      family-names: Alberts

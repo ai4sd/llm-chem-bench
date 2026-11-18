@@ -1,0 +1,72 @@
+# Stage 2 - NMR specialisation. Continues from the merged Stage-1 checkpoint and
+# trains on the NMRGym de-novo structure-elucidation sets, replaying 10% of the
+# Stage-1 mixture to limit forgetting.
+#
+#   sbatch -A <account> --nodes=4 clusters/cscs/slurm/submit_sft.sh \
+#       -c configs/stage2_nmr_sft.yaml
+#
+# `specialised_datasets` names the jsonl stems under data_path that are kept in
+# full; everything else is subsampled to `train_subsample`.
+#
+
+## General training arguments
+# Average of the last 3 stage-1 checkpoints
+# (scripts/merge_last_checkpoints.py <stage1_run_dir> <out> -n 3).
+model_name_or_path: "/path/to/runs/stage1_sft/checkpoint-merged-3"
+resume_from_checkpoint: false
+data_path: "/path/to/data/train"
+output_dir: "/path/to/runs/stage2_nmr_sft"
+train_fname: "train.jsonl"
+eval_fname: "eval.jsonl"
+train_subsample: 0.1
+specialised_datasets:
+  - "1H_13C_train_nmr_gym_sft_de_novo"
+  - "13C_train_nmr_gym_sft_de_novo"
+do_train: true
+do_eval: false
+fp16: false
+bf16: true
+num_train_epochs: 10
+cpu_cores: 40
+dataset_num_proc: 40
+dataloader_num_workers: 10
+ddp_find_unused_parameters: true
+attn_implementation: flash_attention_2
+
+## Hyper-parameters
+max_length: 16384
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+learning_rate: 0.000025
+
+## Trainer
+trainer_class: sft_trainer
+use_chat_format: true
+use_liger_kernel: true
+packing: true
+deepspeed: configs/deepspeed/zero2_sft.json
+gradient_checkpointing: true
+assistant_only_loss: true
+
+## Loss settings
+ntl_type: "ntl"
+ntl_weight: 0.01
+ntl_squash: null
+use_logit_weight: false
+
+## Eval strategy
+evaluate_first: false
+eval_strategy: "no"
+eval_steps: 1000
+batch_eval_metrics: true
+include_for_metrics: "loss"
+predict_with_generate: false
+
+## Saving and logging
+logging_steps: 20
+save_safetensors: true
+save_strategy: "steps"
+save_steps: 0.1
+save_total_limit: 21
+average_tokens_across_devices: false
